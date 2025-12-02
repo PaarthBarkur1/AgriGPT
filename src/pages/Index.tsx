@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Brain, Dna, Sprout, BarChart3, CloudRain, Thermometer } from "lucide-react";
+import { Brain, Dna, Sprout, BarChart3, CloudRain, Thermometer, TrendingUp } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import heroImage from "@/assets/ai-farming-hero.jpg";
 import aiPredictionImg from "@/assets/ai-prediction.jpg";
@@ -17,13 +17,13 @@ const Index = () => {
     <div className="min-h-screen bg-background">
       {/* Hero Section */}
       <section className="relative h-[600px] flex items-center justify-center overflow-hidden">
-        <div 
+        <div
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: `url(${heroImage})` }}
         >
           <div className="absolute inset-0 bg-gradient-to-r from-primary/90 to-primary/70" />
         </div>
-        
+
         <div className="relative z-10 container mx-auto px-4 text-center text-primary-foreground">
           <div className="flex items-center justify-center gap-3 mb-4">
             <Sprout className="h-12 w-12" />
@@ -32,13 +32,23 @@ const Index = () => {
           <p className="text-xl md:text-2xl mb-8 max-w-2xl mx-auto opacity-95">
             Revolutionary agricultural intelligence combining AI neural networks with genetic algorithms
           </p>
-          <Button 
-            size="lg" 
-            onClick={() => navigate("/dashboard")}
-            className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 text-lg px-8 py-6"
-          >
-            Launch Dashboard
-          </Button>
+          <div className="flex gap-4 justify-center">
+            <Button
+              size="lg"
+              onClick={() => navigate("/dashboard")}
+              className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 text-lg px-8 py-6"
+            >
+              Launch Dashboard
+            </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              onClick={() => navigate("/advisor")}
+              className="bg-transparent border-primary-foreground text-primary-foreground hover:bg-primary-foreground/10 text-lg px-8 py-6"
+            >
+              Investment Advisor
+            </Button>
+          </div>
         </div>
       </section>
 
@@ -51,10 +61,10 @@ const Index = () => {
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           <Card className="shadow-soft hover:shadow-medium transition-all duration-300 border-2 border-border hover:border-primary/50 overflow-hidden group">
             <div className="h-48 overflow-hidden">
-              <img 
-                src={aiPredictionImg} 
-                alt="AI Neural Networks visualization" 
-                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110" 
+              <img
+                src={aiPredictionImg}
+                alt="AI Neural Networks visualization"
+                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
               />
             </div>
             <CardHeader>
@@ -73,12 +83,32 @@ const Index = () => {
             </CardContent>
           </Card>
 
+          <Card className="shadow-soft hover:shadow-medium transition-all duration-300 border-2 border-border hover:border-green-500/50 overflow-hidden group cursor-pointer" onClick={() => navigate("/advisor")}>
+            <div className="h-48 overflow-hidden bg-green-100 flex items-center justify-center">
+              <TrendingUp className="w-24 h-24 text-green-600 transition-transform duration-300 group-hover:scale-110" />
+            </div>
+            <CardHeader>
+              <div className="h-12 w-12 rounded-lg bg-green-500/10 flex items-center justify-center mb-4">
+                <TrendingUp className="h-6 w-6 text-green-600" />
+              </div>
+              <CardTitle>Investment Advisor</CardTitle>
+              <CardDescription>AI-driven financial planning and crop ROI analysis</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                <li>• Budget-based recommendations</li>
+                <li>• Risk tolerance assessment</li>
+                <li>• Profit maximization strategies</li>
+              </ul>
+            </CardContent>
+          </Card>
+
           <Card className="shadow-soft hover:shadow-medium transition-all duration-300 border-2 border-border hover:border-secondary/50 overflow-hidden group">
             <div className="h-48 overflow-hidden">
-              <img 
-                src={geneticAlgorithmImg} 
-                alt="Genetic Algorithms DNA visualization" 
-                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110" 
+              <img
+                src={geneticAlgorithmImg}
+                alt="Genetic Algorithms DNA visualization"
+                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
               />
             </div>
             <CardHeader>
@@ -99,10 +129,10 @@ const Index = () => {
 
           <Card className="shadow-soft hover:shadow-medium transition-all duration-300 border-2 border-border hover:border-accent/50 overflow-hidden group">
             <div className="h-48 overflow-hidden">
-              <img 
-                src={dataAnalyticsImg} 
-                alt="Data Analytics dashboard" 
-                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110" 
+              <img
+                src={dataAnalyticsImg}
+                alt="Data Analytics dashboard"
+                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
               />
             </div>
             <CardHeader>
@@ -123,10 +153,10 @@ const Index = () => {
 
           <Card className="shadow-soft hover:shadow-medium transition-all duration-300 border-2 border-border hover:border-chart-1/50 overflow-hidden group">
             <div className="h-48 overflow-hidden">
-              <img 
-                src={weatherImg} 
-                alt="Weather Integration cloud patterns" 
-                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110" 
+              <img
+                src={weatherImg}
+                alt="Weather Integration cloud patterns"
+                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
               />
             </div>
             <CardHeader>
@@ -147,10 +177,10 @@ const Index = () => {
 
           <Card className="shadow-soft hover:shadow-medium transition-all duration-300 border-2 border-border hover:border-chart-2/50 overflow-hidden group">
             <div className="h-48 overflow-hidden">
-              <img 
-                src={soilAnalysisImg} 
-                alt="Soil Analysis layered earth" 
-                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110" 
+              <img
+                src={soilAnalysisImg}
+                alt="Soil Analysis layered earth"
+                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
               />
             </div>
             <CardHeader>
@@ -171,10 +201,10 @@ const Index = () => {
 
           <Card className="shadow-soft hover:shadow-medium transition-all duration-300 border-2 border-border hover:border-chart-3/50 overflow-hidden group">
             <div className="h-48 overflow-hidden">
-              <img 
-                src={cropRecommendationsImg} 
-                alt="Crop Recommendations with wheat and corn" 
-                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110" 
+              <img
+                src={cropRecommendationsImg}
+                alt="Crop Recommendations with wheat and corn"
+                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
               />
             </div>
             <CardHeader>
@@ -204,7 +234,7 @@ const Index = () => {
           <p className="text-lg mb-8 opacity-95 max-w-2xl mx-auto">
             Join thousands of farmers using AI-powered insights to increase yields and optimize resources
           </p>
-          <Button 
+          <Button
             size="lg"
             onClick={() => navigate("/dashboard")}
             className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 text-lg px-8 py-6"

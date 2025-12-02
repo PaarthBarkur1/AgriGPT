@@ -9,6 +9,7 @@ import { Sprout, Brain, Dna, TrendingUp, Cloud, Shield, Leaf, Droplets, Bug, Zap
 import { toast } from "sonner";
 import { useWeatherData } from "@/hooks/useWeatherData";
 import { Checkbox } from "@/components/ui/checkbox";
+import { generateCropRecommendations, generateGrowingTips } from "@/lib/ollama";
 import wheatImg from "@/assets/crops/wheat.jpg";
 import riceImg from "@/assets/crops/rice.jpg";
 import cornImg from "@/assets/crops/corn.jpg";
@@ -56,7 +57,7 @@ const crops = [
   { id: "soybean", name: "Soybean", image: soybeanImg },
   { id: "sugarcane", name: "Sugarcane", image: sugarcaneImg },
   { id: "barley", name: "Barley", image: barleyImg },
-  { id: "coffee", name: "Coffee", image: coffeeImg }, 
+  { id: "coffee", name: "Coffee", image: coffeeImg },
   { id: "tea", name: "Tea", image: teaImg },
   { id: "mustard", name: "Mustard", image: mustardImg },
   { id: "maize", name: "Maize", image: maizeImg },
@@ -83,140 +84,6 @@ const crops = [
   { id: "papaya", name: "Papaya", image: papayaImg },
   { id: "guava", name: "Guava", image: guavaImg },
 ];
-
-// AI-based crop recommendation logic
-const getCropRecommendations = (soilType: string, temperature: number, rainfall: number, season: string) => {
-  const recommendations: { crop: string; reason: string; score: number }[] = [];
-  
-  crops.forEach(crop => {
-    let score = 50; // Base score
-    let reasons: string[] = [];
-
-    // Rice recommendations
-    if (crop.id === "rice") {
-      if (soilType === "clay" || soilType === "loamy") { score += 20; reasons.push("ideal soil type"); }
-      if (rainfall > 150) { score += 20; reasons.push("high rainfall suitable"); }
-      if (temperature >= 20 && temperature <= 35) { score += 15; reasons.push("optimal temperature"); }
-      if (season === "monsoon") { score += 15; reasons.push("perfect season"); }
-    }
-
-    // Wheat recommendations
-    if (crop.id === "wheat") {
-      if (soilType === "loamy" || soilType === "clay") { score += 20; reasons.push("ideal soil"); }
-      if (temperature >= 10 && temperature <= 25) { score += 20; reasons.push("optimal temperature"); }
-      if (rainfall >= 50 && rainfall <= 100) { score += 15; reasons.push("moderate rainfall needed"); }
-      if (season === "winter") { score += 20; reasons.push("winter crop"); }
-    }
-
-    // Cotton recommendations
-    if (crop.id === "cotton") {
-      if (soilType === "black" || soilType === "loamy") { score += 25; reasons.push("black soil ideal"); }
-      if (temperature >= 21 && temperature <= 30) { score += 15; reasons.push("warm climate suitable"); }
-      if (rainfall >= 50 && rainfall <= 100) { score += 10; reasons.push("moderate rainfall"); }
-      if (season === "summer" || season === "monsoon") { score += 15; reasons.push("suitable season"); }
-    }
-
-    // Sugarcane recommendations
-    if (crop.id === "sugarcane") {
-      if (soilType === "loamy" || soilType === "clay") { score += 20; reasons.push("rich soil needed"); }
-      if (temperature >= 20 && temperature <= 35) { score += 15; reasons.push("warm climate"); }
-      if (rainfall > 150) { score += 20; reasons.push("high water requirement"); }
-      if (season === "monsoon") { score += 15; reasons.push("monsoon planting"); }
-    }
-
-    // Potato recommendations
-    if (crop.id === "potato") {
-      if (soilType === "sandy" || soilType === "loamy") { score += 20; reasons.push("well-drained soil"); }
-      if (temperature >= 15 && temperature <= 25) { score += 20; reasons.push("cool climate preferred"); }
-      if (season === "winter" || season === "autumn") { score += 15; reasons.push("winter crop"); }
-    }
-
-    // Tomato recommendations
-    if (crop.id === "tomato") {
-      if (soilType === "loamy" || soilType === "sandy") { score += 20; reasons.push("good drainage"); }
-      if (temperature >= 18 && temperature <= 27) { score += 20; reasons.push("moderate temperature"); }
-      if (season === "winter" || season === "spring") { score += 10; reasons.push("suitable season"); }
-    }
-
-    // Corn/Maize recommendations
-    if (crop.id === "corn" || crop.id === "maize") {
-      if (soilType === "loamy" || soilType === "sandy") { score += 20; reasons.push("well-drained soil"); }
-      if (temperature >= 20 && temperature <= 30) { score += 15; reasons.push("warm season crop"); }
-      if (rainfall >= 60 && rainfall <= 120) { score += 15; reasons.push("moderate rainfall"); }
-      if (season === "summer" || season === "monsoon") { score += 10; reasons.push("warm season"); }
-    }
-
-    // Soybean recommendations
-    if (crop.id === "soybean") {
-      if (soilType === "loamy" || soilType === "clay") { score += 20; reasons.push("fertile soil"); }
-      if (temperature >= 20 && temperature <= 30) { score += 15; reasons.push("warm climate"); }
-      if (rainfall >= 50 && rainfall <= 100) { score += 15; reasons.push("moderate water"); }
-      if (season === "monsoon" || season === "summer") { score += 10; reasons.push("summer crop"); }
-    }
-
-    // Groundnut recommendations
-    if (crop.id === "groundnut") {
-      if (soilType === "sandy" || soilType === "loamy") { score += 25; reasons.push("sandy loam ideal"); }
-      if (temperature >= 20 && temperature <= 30) { score += 15; reasons.push("warm temperature"); }
-      if (rainfall >= 50 && rainfall <= 75) { score += 10; reasons.push("moderate rainfall"); }
-      if (season === "monsoon") { score += 15; reasons.push("monsoon crop"); }
-    }
-
-    // Chickpea recommendations
-    if (crop.id === "chickpea") {
-      if (soilType === "loamy" || soilType === "clay") { score += 20; reasons.push("well-drained soil"); }
-      if (temperature >= 10 && temperature <= 25) { score += 20; reasons.push("cool season"); }
-      if (rainfall >= 40 && rainfall <= 60) { score += 15; reasons.push("low-moderate rainfall"); }
-      if (season === "winter") { score += 20; reasons.push("rabi crop"); }
-    }
-
-    // Onion recommendations
-    if (crop.id === "onion") {
-      if (soilType === "loamy" || soilType === "sandy") { score += 20; reasons.push("well-drained soil"); }
-      if (temperature >= 13 && temperature <= 24) { score += 15; reasons.push("cool climate"); }
-      if (season === "winter") { score += 15; reasons.push("winter crop"); }
-    }
-
-    // Mango recommendations
-    if (crop.id === "mango") {
-      if (soilType === "loamy" || soilType === "sandy") { score += 20; reasons.push("deep well-drained soil"); }
-      if (temperature >= 24 && temperature <= 30) { score += 20; reasons.push("tropical climate"); }
-      if (rainfall >= 75 && rainfall <= 250) { score += 10; reasons.push("adequate rainfall"); }
-      if (season === "summer" || season === "monsoon") { score += 10; reasons.push("warm season fruit"); }
-    }
-
-    // Banana recommendations
-    if (crop.id === "banana") {
-      if (soilType === "loamy" || soilType === "clay") { score += 20; reasons.push("rich fertile soil"); }
-      if (temperature >= 15 && temperature <= 35) { score += 15; reasons.push("tropical/subtropical"); }
-      if (rainfall > 100) { score += 20; reasons.push("high water requirement"); }
-    }
-
-    // Coffee recommendations
-    if (crop.id === "coffee") {
-      if (soilType === "loamy" || soilType === "volcanic") { score += 25; reasons.push("rich volcanic soil"); }
-      if (temperature >= 15 && temperature <= 28) { score += 20; reasons.push("cool highlands"); }
-      if (rainfall >= 150 && rainfall <= 250) { score += 15; reasons.push("high rainfall area"); }
-    }
-
-    // Tea recommendations
-    if (crop.id === "tea") {
-      if (soilType === "loamy" || soilType === "acidic") { score += 25; reasons.push("acidic well-drained soil"); }
-      if (temperature >= 10 && temperature <= 30) { score += 15; reasons.push("cool to warm climate"); }
-      if (rainfall >= 150 && rainfall <= 300) { score += 20; reasons.push("high rainfall region"); }
-    }
-
-    if (reasons.length > 0) {
-      recommendations.push({
-        crop: crop.name,
-        reason: reasons.join(", "),
-        score: Math.min(score, 100)
-      });
-    }
-  });
-
-  return recommendations.sort((a, b) => b.score - a.score).slice(0, 5);
-};
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -355,17 +222,27 @@ const Dashboard = () => {
     return suggestions;
   };
 
-  const handlePredict = () => {
+  const handlePredict = async () => {
     if (!cropType || !soilType || !season || !temperature || !rainfall) {
       toast.error("Please fill in all fields");
       return;
     }
 
     setPredicting(true);
-    
-    setTimeout(() => {
+    toast.info("Consulting AI model...");
+
+    try {
+      const tempNum = parseFloat(temperature);
+      const rainNum = parseFloat(rainfall);
+
+      // Parallelize API calls
+      const [aiRecommendations, aiGrowingTips] = await Promise.all([
+        generateCropRecommendations(soilType, tempNum, rainNum, season),
+        generateGrowingTips(cropType, soilType, season, tempNum, rainNum)
+      ]);
+
       const recommendedTraits = getSuggestedTraits();
-      
+
       navigate("/results", {
         state: {
           cropType,
@@ -380,10 +257,16 @@ const Dashboard = () => {
           },
           weatherData,
           recommendedTraits,
+          aiRecommendations, // Pass these to results
+          aiGrowingTips,     // Pass these to results
         },
       });
+    } catch (error) {
+      toast.error("Failed to get AI predictions. Please ensure Ollama is running.");
+      console.error(error);
+    } finally {
       setPredicting(false);
-    }, 2000);
+    }
   };
 
   const handleGeneticTraitChange = (trait: keyof typeof geneticTraits) => {
@@ -434,7 +317,7 @@ const Dashboard = () => {
                     disabled={isGettingLocation}
                   />
                 </div>
-                
+
                 <div className="relative">
                   <div className="absolute inset-0 flex items-center">
                     <span className="w-full border-t" />
@@ -494,7 +377,7 @@ const Dashboard = () => {
                         <span className="text-sm">{weatherData.humidity}%</span>
                       </div>
                     </div>
-                    
+
                     {weatherData.plantingWindow && (
                       <div className={`p-3 rounded-md ${weatherData.plantingWindow.recommended ? 'bg-green-500/10 border border-green-500/20' : 'bg-amber-500/10 border border-amber-500/20'}`}>
                         <div className="flex items-start gap-2">
@@ -547,8 +430,8 @@ const Dashboard = () => {
 
                 {selectedCrop && (
                   <div className="relative h-48 rounded-lg overflow-hidden border border-primary/20">
-                    <img 
-                      src={selectedCrop.image} 
+                    <img
+                      src={selectedCrop.image}
                       alt={selectedCrop.name}
                       className="w-full h-full object-cover"
                     />
@@ -592,53 +475,7 @@ const Dashboard = () => {
               </CardContent>
             </Card>
 
-            {/* AI Crop Recommendations */}
-            {soilType && temperature && rainfall && season && (
-              <Card className="shadow-lg hover:shadow-xl transition-all duration-300 border-green-500/30 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-950/20 dark:to-emerald-950/20">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-green-700 dark:text-green-400">
-                    <Brain className="w-5 h-5" />
-                    AI Crop Recommendations
-                  </CardTitle>
-                  <CardDescription>Based on your soil and weather conditions</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    {getCropRecommendations(
-                      soilType,
-                      parseFloat(temperature || "0"),
-                      parseFloat(rainfall || "0"),
-                      season
-                    ).map((rec, index) => (
-                      <div
-                        key={index}
-                        className={`p-4 rounded-lg border-2 ${
-                          index === 0
-                            ? 'border-green-500 bg-green-50 dark:bg-green-950/30'
-                            : 'border-green-200 bg-white dark:bg-gray-900/50'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between mb-2">
-                          <div className="flex items-center gap-2">
-                            {index === 0 && <Check className="w-5 h-5 text-green-600" />}
-                            <span className="font-semibold text-lg">{rec.crop}</span>
-                          </div>
-                          <span className="text-sm font-medium px-3 py-1 rounded-full bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300">
-                            {rec.score}% Match
-                          </span>
-                        </div>
-                        <p className="text-sm text-muted-foreground">{rec.reason}</p>
-                        {index === 0 && (
-                          <p className="text-xs mt-2 text-green-600 dark:text-green-400 font-medium">
-                            ⭐ Highly Recommended for your conditions
-                          </p>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            )}
+
           </div>
 
           <Card className="shadow-lg hover:shadow-xl transition-all duration-300 border-primary/20">
@@ -811,7 +648,7 @@ const Dashboard = () => {
                   </div>
                 </div>
               </div>
-              
+
               {(cropType || soilType || season || temperature || rainfall) && (
                 <div className="mt-6 p-4 bg-primary/5 border border-primary/20 rounded-lg">
                   <div className="flex items-start gap-2">
@@ -852,13 +689,12 @@ const Dashboard = () => {
               <CardContent>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
                   {weatherData.forecast.map((day, index) => (
-                    <div 
+                    <div
                       key={day.date}
-                      className={`p-3 rounded-lg border ${
-                        weatherData.plantingWindow?.bestDays.includes(day.date)
-                          ? 'bg-green-500/10 border-green-500/30'
-                          : 'bg-muted/50'
-                      }`}
+                      className={`p-3 rounded-lg border ${weatherData.plantingWindow?.bestDays.includes(day.date)
+                        ? 'bg-green-500/10 border-green-500/30'
+                        : 'bg-muted/50'
+                        }`}
                     >
                       <div className="text-xs font-medium text-center mb-2">
                         {index === 0 ? 'Today' : new Date(day.date).toLocaleDateString('en', { weekday: 'short' })}

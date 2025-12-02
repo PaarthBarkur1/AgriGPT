@@ -1,12 +1,11 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { PredictionChart } from "@/components/PredictionChart";
-import { GeneticAlgorithmViz } from "@/components/GeneticAlgorithmViz";
 import { Sprout, Brain, Dna, TrendingUp, ArrowLeft, FileDown, MapPin, Lightbulb, Droplets, Sun, Bug, Leaf, Cloud, Check, Thermometer } from "lucide-react";
 import { toast } from "sonner";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
+import { CropRecommendation, GrowingTip } from "@/lib/ollama";
 
 interface PredictionData {
   cropType: string;
@@ -35,6 +34,8 @@ interface PredictionData {
     };
   };
   recommendedTraits: Array<{ trait: string; reason: string }>;
+  aiRecommendations?: CropRecommendation[];
+  aiGrowingTips?: GrowingTip[];
 }
 
 const Results = () => {
@@ -174,7 +175,14 @@ const Results = () => {
     return tips;
   };
 
-  const growingTips = getGrowingTips();
+
+
+  const growingTips = predictionData.aiGrowingTips && predictionData.aiGrowingTips.length > 0
+    ? predictionData.aiGrowingTips.map(t => ({
+      ...t,
+      icon: Leaf // Default icon for AI tips as we can't easily map strings to icons dynamically without a map
+    }))
+    : getGrowingTips();
 
   const generatePDFReport = async () => {
     toast.info("Generating PDF report...");
@@ -272,7 +280,7 @@ const Results = () => {
       });
       yPosition += 5;
     }
-    
+
     // Growing Tips
     pdf.setFontSize(14);
     pdf.setTextColor(0, 0, 0);
@@ -318,10 +326,10 @@ const Results = () => {
     // Capture charts
     try {
       const chartElements = document.querySelectorAll('[data-chart]');
-      
+
       for (let i = 0; i < chartElements.length; i++) {
         const element = chartElements[i] as HTMLElement;
-        
+
         if (yPosition > pageHeight - 80) {
           pdf.addPage();
           yPosition = margin;
@@ -517,17 +525,15 @@ const Results = () => {
             </CardHeader>
             <CardContent className="space-y-4">
               {predictionData.weatherData.plantingWindow && (
-                <div className={`p-4 rounded-lg border ${
-                  predictionData.weatherData.plantingWindow.recommended 
-                    ? 'bg-primary/5 border-primary/30' 
-                    : 'bg-destructive/5 border-destructive/30'
-                }`}>
+                <div className={`p-4 rounded-lg border ${predictionData.weatherData.plantingWindow.recommended
+                  ? 'bg-primary/5 border-primary/30'
+                  : 'bg-destructive/5 border-destructive/30'
+                  }`}>
                   <div className="flex items-start gap-3">
-                    <div className={`p-2 rounded-lg ${
-                      predictionData.weatherData.plantingWindow.recommended 
-                        ? 'bg-primary/10' 
-                        : 'bg-destructive/10'
-                    }`}>
+                    <div className={`p-2 rounded-lg ${predictionData.weatherData.plantingWindow.recommended
+                      ? 'bg-primary/10'
+                      : 'bg-destructive/10'
+                      }`}>
                       {predictionData.weatherData.plantingWindow.recommended ? (
                         <Check className="h-5 w-5 text-primary" />
                       ) : (
@@ -558,8 +564,8 @@ const Results = () => {
 
               <div className="grid grid-cols-7 gap-2">
                 {predictionData.weatherData.forecast.map((day, idx) => (
-                  <div 
-                    key={idx} 
+                  <div
+                    key={idx}
                     className="p-3 rounded-lg bg-muted/30 border border-border hover:border-primary/50 transition-all hover:shadow-soft"
                   >
                     <p className="text-sm font-semibold text-center mb-2">
@@ -626,14 +632,43 @@ const Results = () => {
           </CardContent>
         </Card>
 
-        <div className="grid lg:grid-cols-2 gap-6">
-          <div data-chart>
-            <PredictionChart />
-          </div>
-          <div data-chart>
-            <GeneticAlgorithmViz />
-          </div>
-        </div>
+        {predictionData.aiRecommendations && predictionData.aiRecommendations.length > 0 && (
+          <Card className="shadow-medium mb-8">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Brain className="h-5 w-5 text-primary" />
+                AI Crop Recommendations
+              </CardTitle>
+              <CardDescription>Top crops recommended for your conditions</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {predictionData.aiRecommendations.map((rec, index) => (
+                  <div
+                    key={index}
+                    className={`p-4 rounded-lg border-2 ${rec.crop.toLowerCase() === predictionData.cropType.toLowerCase()
+                      ? 'border-green-500 bg-green-50 dark:bg-green-950/30'
+                      : 'border-border bg-card'
+                      }`}
+                  >
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        {rec.crop.toLowerCase() === predictionData.cropType.toLowerCase() && <Check className="w-5 h-5 text-green-600" />}
+                        <span className="font-semibold text-lg">{rec.crop}</span>
+                      </div>
+                      <span className="text-sm font-medium px-3 py-1 rounded-full bg-primary/10 text-primary">
+                        {rec.score}% Match
+                      </span>
+                    </div>
+                    <p className="text-sm text-muted-foreground">{rec.reason}</p>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+
       </main>
     </div>
   );
