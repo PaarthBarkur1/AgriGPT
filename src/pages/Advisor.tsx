@@ -19,6 +19,9 @@ const Advisor = () => {
         landSize: "",
         riskTolerance: "",
         location: "",
+        soilType: "",
+        waterSource: "",
+        previousCrops: "",
     });
 
     const handleInputChange = (field: string, value: string) => {
@@ -26,7 +29,7 @@ const Advisor = () => {
     };
 
     const handleGetAdvice = async () => {
-        if (!formData.budget || !formData.landSize || !formData.riskTolerance || !formData.location) {
+        if (!formData.budget || !formData.landSize || !formData.riskTolerance || !formData.location || !formData.soilType || !formData.waterSource) {
             toast.error("Please fill in all fields");
             return;
         }
@@ -39,7 +42,10 @@ const Advisor = () => {
                 parseFloat(formData.budget),
                 parseFloat(formData.landSize),
                 formData.riskTolerance,
-                formData.location
+                formData.location,
+                formData.soilType,
+                formData.waterSource,
+                formData.previousCrops
             );
             setAdvice(results);
             if (results.length > 0) {
@@ -56,24 +62,8 @@ const Advisor = () => {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 p-4 md:p-8">
+        <div className="p-4 md:p-0">
             <div className="max-w-6xl mx-auto space-y-8">
-                <Button
-                    variant="ghost"
-                    className="gap-2"
-                    onClick={() => navigate("/")}
-                >
-                    <ArrowLeft className="w-4 h-4" /> Back to Home
-                </Button>
-
-                <div className="text-center space-y-4">
-                    <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
-                        AI Investment Advisor
-                    </h1>
-                    <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-                        Get personalized crop recommendations based on your budget, land, and risk profile.
-                    </p>
-                </div>
 
                 <div className="grid lg:grid-cols-3 gap-8">
                     {/* Input Form */}
@@ -120,6 +110,51 @@ const Advisor = () => {
                                     placeholder="e.g. Punjab, India"
                                     value={formData.location}
                                     onChange={(e) => handleInputChange("location", e.target.value)}
+                                />
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <Label>Soil Type</Label>
+                                    <Select onValueChange={(value) => handleInputChange("soilType", value)}>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Select type" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="Alluvial">Alluvial</SelectItem>
+                                            <SelectItem value="Black">Black</SelectItem>
+                                            <SelectItem value="Red">Red</SelectItem>
+                                            <SelectItem value="Laterite">Laterite</SelectItem>
+                                            <SelectItem value="Desert">Desert</SelectItem>
+                                            <SelectItem value="Other">Other</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+
+                                <div className="space-y-2">
+                                    <Label>Water Source</Label>
+                                    <Select onValueChange={(value) => handleInputChange("waterSource", value)}>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Select source" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="Irrigated">Irrigated</SelectItem>
+                                            <SelectItem value="Rainfed">Rainfed</SelectItem>
+                                            <SelectItem value="Tube Well">Tube Well</SelectItem>
+                                            <SelectItem value="Canal">Canal</SelectItem>
+                                            <SelectItem value="Other">Other</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            </div>
+
+                            <div className="space-y-2">
+                                <Label htmlFor="previousCrops">Previous Crops (Optional)</Label>
+                                <Input
+                                    id="previousCrops"
+                                    placeholder="e.g. Rice, Wheat"
+                                    value={formData.previousCrops}
+                                    onChange={(e) => handleInputChange("previousCrops", e.target.value)}
                                 />
                             </div>
 

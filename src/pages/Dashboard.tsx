@@ -9,7 +9,15 @@ import { Sprout, Brain, Dna, TrendingUp, Cloud, Shield, Leaf, Droplets, Bug, Zap
 import { toast } from "sonner";
 import { useWeatherData } from "@/hooks/useWeatherData";
 import { Checkbox } from "@/components/ui/checkbox";
-import { generateCropRecommendations, generateGrowingTips } from "@/lib/ollama";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import Advisor from "./Advisor";
+import { 
+  generateCropRecommendations, 
+  generateGrowingTips, 
+  consultAgronomist, 
+  consultMarketAnalyst, 
+  consultRiskManager 
+} from "@/lib/ollama";
 import wheatImg from "@/assets/crops/wheat.jpg";
 import riceImg from "@/assets/crops/rice.jpg";
 import cornImg from "@/assets/crops/corn.jpg";
@@ -93,6 +101,8 @@ const Dashboard = () => {
   const [season, setSeason] = useState("");
   const [temperature, setTemperature] = useState("");
   const [rainfall, setRainfall] = useState("");
+  const [waterSource, setWaterSource] = useState("");
+  const [previousCrops, setPreviousCrops] = useState("");
   const [location, setLocation] = useState({ latitude: '', longitude: '' });
   const [cityName, setCityName] = useState('');
   const [isGettingLocation, setIsGettingLocation] = useState(false);
@@ -222,24 +232,36 @@ const Dashboard = () => {
     return suggestions;
   };
 
+  const [agentStatus, setAgentStatus] = useState<string>("");
+
   const handlePredict = async () => {
-    if (!cropType || !soilType || !season || !temperature || !rainfall) {
+    if (!cropType || !soilType || !season || !temperature || !rainfall || !waterSource) {
       toast.error("Please fill in all fields");
       return;
     }
 
     setPredicting(true);
-    toast.info("Consulting AI model...");
-
+    setAgentStatus("Initializing AI Agents...");
+    
     try {
       const tempNum = parseFloat(temperature);
       const rainNum = parseFloat(rainfall);
 
-      // Parallelize API calls
-      const [aiRecommendations, aiGrowingTips] = await Promise.all([
-        generateCropRecommendations(soilType, tempNum, rainNum, season),
-        generateGrowingTips(cropType, soilType, season, tempNum, rainNum)
-      ]);
+      // 1. Agronomist Agent
+      setAgentStatus("🌱 Agronomist Agent: Analyzing soil biology and climate suitability...");
+      const locationContext = cityName || "India";
+      const agronomistResults = await consultAgronomist(soilType, tempNum, rainNum, season, waterSource, previousCrops, locationContext);
+      
+      // 2. Market Analyst Agent
+      setAgentStatus("📈 Market Analyst Agent: Evaluating market trends and prices...");
+      const marketResults = await consultMarketAnalyst(agronomistResults, locationContext);
+
+      // 3. Risk Manager Agent
+      setAgentStatus("🛡️ Risk Manager Agent: Assessing risks and finalizing recommendations...");
+      const aiRecommendations = await consultRiskManager(agronomistResults, marketResults, "Medium", 50000, 5);
+
+      // Parallelize Growing Tips
+      const aiGrowingTips = await generateGrowingTips(cropType, soilType, season, tempNum, rainNum);
 
       const recommendedTraits = getSuggestedTraits();
 
@@ -257,8 +279,8 @@ const Dashboard = () => {
           },
           weatherData,
           recommendedTraits,
-          aiRecommendations, // Pass these to results
-          aiGrowingTips,     // Pass these to results
+          aiRecommendations, 
+          aiGrowingTips,
         },
       });
     } catch (error) {
@@ -266,6 +288,7 @@ const Dashboard = () => {
       console.error(error);
     } finally {
       setPredicting(false);
+      setAgentStatus("");
     }
   };
 
@@ -281,18 +304,27 @@ const Dashboard = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
       <div className="container mx-auto px-4 py-8">
-        <div className="max-w-6xl mx-auto space-y-8">
-          <div className="text-center space-y-4 animate-fade-in">
-            <div className="flex items-center justify-center gap-3">
-              <Sprout className="w-12 h-12 text-primary" />
-              <h1 className="text-5xl font-bold bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
-                Smart Crop Forecasting
-              </h1>
-            </div>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Optimize your harvest with AI-powered predictions and genetic insights
-            </p>
+
+        <Tabs defaultValue="overview" className="max-w-6xl mx-auto space-y-8">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+             <div className="text-center md:text-left space-y-2">
+                <div className="flex items-center justify-center md:justify-start gap-3">
+                  <Sprout className="w-8 h-8 text-primary" />
+                  <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
+                    Smart Crop Forecasting
+                  </h1>
+                </div>
+                <p className="text-muted-foreground">
+                  Optimize your harvest with AI-powered predictions
+                </p>
+             </div>
+             <TabsList>
+                <TabsTrigger value="overview">Overview</TabsTrigger>
+                <TabsTrigger value="advisor">Investment Advisor</TabsTrigger>
+             </TabsList>
           </div>
+
+          <TabsContent value="overview" className="space-y-8 animate-fade-in">
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card className="shadow-lg hover:shadow-xl transition-all duration-300 border-primary/20">
@@ -471,6 +503,32 @@ const Dashboard = () => {
                       <SelectItem value="autumn">Autumn</SelectItem>
                     </SelectContent>
                   </Select>
+                </div>
+
+                <div>
+                  <Label htmlFor="waterSource">Water Source</Label>
+                  <Select value={waterSource} onValueChange={setWaterSource}>
+                    <SelectTrigger id="waterSource">
+                      <SelectValue placeholder="Select water source" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Irrigated">Irrigated</SelectItem>
+                      <SelectItem value="Rainfed">Rainfed</SelectItem>
+                      <SelectItem value="Tube Well">Tube Well</SelectItem>
+                      <SelectItem value="Canal">Canal</SelectItem>
+                      <SelectItem value="Other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label htmlFor="previousCrops">Previous Crops (Optional)</Label>
+                  <Input
+                    id="previousCrops"
+                    placeholder="e.g. Rice, Wheat"
+                    value={previousCrops}
+                    onChange={(e) => setPreviousCrops(e.target.value)}
+                  />
                 </div>
               </CardContent>
             </Card>
@@ -741,7 +799,7 @@ const Dashboard = () => {
                 {predicting ? (
                   <>
                     <Brain className="w-5 h-5 mr-2 animate-pulse" />
-                    Analyzing with AI...
+                    {agentStatus || "Analyzing with AI..."}
                   </>
                 ) : (
                   <>
@@ -752,7 +810,12 @@ const Dashboard = () => {
               </Button>
             </CardContent>
           </Card>
-        </div>
+          </TabsContent>
+
+          <TabsContent value="advisor">
+            <Advisor />
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );
